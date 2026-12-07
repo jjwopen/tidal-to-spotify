@@ -21,5 +21,17 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64,linux/arm64
-          tags: ghcr.io/${{ github.repository }}:latest
+          platforms: linux/arm64
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      - name: Bump image tag in homeserver-gitops
+        env:
+          GITOPS_TOKEN: ${{ secrets.GITOPS_TOKEN }}
+        run: |
+          git clone https://x-access-token:${GITOPS_TOKEN}@github.com/jjwopen/homeserver-gitops.git
+          cd homeserver-gitops
+          sed -i "s|image: ghcr.io/.*/tidal-to-spotify:.*|image: ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_SHA}|" apps/tidal-to-spotify/deployment.yaml
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git commit -am "tidal-to-spotify: ${GITHUB_SHA::7}"
+          git push
